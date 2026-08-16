@@ -1,0 +1,435 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Subs Manager — Research Readout</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 10mm 12mm; }
+
+  :root{
+    --ink:#15171c;
+    --body:#2d323b;
+    --mute:#71778a;
+    --rule:#e0e3ea;
+    --rule-soft:#eef0f4;
+    --keep:#0a6e56;
+    --keep-bg:#eaf5f1;
+    --cut:#b03a2b;
+    --cut-bg:#fbeeeb;
+    --flag:#8a6100;
+    --flag-bg:#fdf4e3;
+    --paper:#ffffff;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size:8.7pt;
+    line-height:1.38;
+    color:var(--body);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  p{ margin:0 0 4pt; }
+  strong{ color:var(--ink); font-weight:600; }
+  em{ font-style:italic; }
+
+  .page{ page-break-after:always; }
+  .page:last-child{ page-break-after:auto; }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1.6pt solid var(--ink);
+    padding-bottom:3pt; margin-bottom:9pt;
+  }
+  .masthead .brand{
+    font-size:10.5pt; font-weight:700; letter-spacing:-0.2pt; color:var(--ink);
+  }
+  .masthead .brand span{ font-weight:400; color:var(--mute); letter-spacing:0; }
+  .masthead .meta{ font-size:7pt; color:var(--mute); letter-spacing:.3pt; text-transform:uppercase; }
+
+  h1{
+    font-size:17.2pt; line-height:1.08; letter-spacing:-0.5pt;
+    color:var(--ink); font-weight:700; margin:0 0 3.5pt;
+  }
+  .dek{ font-size:9.3pt; color:var(--mute); line-height:1.4; margin:0 0 7pt; max-width:150mm; }
+
+  /* ---------- answer callout ---------- */
+  .answer{
+    border-left:2.5pt solid var(--keep);
+    background:var(--keep-bg);
+    padding:6pt 9pt 6pt 10pt;
+    margin-bottom:7pt;
+  }
+  .answer .kicker{
+    font-size:6.6pt; letter-spacing:1pt; text-transform:uppercase;
+    color:var(--keep); font-weight:700; margin-bottom:2.5pt;
+  }
+  .answer .line{ font-size:12pt; line-height:1.22; color:var(--ink); font-weight:600; letter-spacing:-0.25pt; }
+
+  /* ---------- evidence strip ---------- */
+  .strip{
+    display:flex; gap:0; border:0.7pt solid var(--rule);
+    margin-bottom:9pt;
+  }
+  .strip div{ flex:1; padding:4pt 7pt; border-right:0.7pt solid var(--rule); }
+  .strip div:last-child{ border-right:0; }
+  .strip .n{ font-size:11pt; font-weight:700; color:var(--ink); letter-spacing:-0.3pt; display:block; line-height:1.1; }
+  .strip .l{ font-size:6.8pt; color:var(--mute); letter-spacing:.2pt; text-transform:uppercase; }
+
+  /* ---------- section heads ---------- */
+  h2{
+    font-size:7pt; letter-spacing:1.1pt; text-transform:uppercase;
+    color:var(--mute); font-weight:700;
+    border-top:0.7pt solid var(--rule); padding-top:3.5pt; margin:6.5pt 0 4.5pt;
+  }
+
+  /* ---------- pivot blocks ---------- */
+  .pivot{ margin-bottom:5.5pt; }
+  .pivot:last-child{ margin-bottom:0; }
+  .ptitle{
+    display:flex; gap:6pt; align-items:flex-start; margin-bottom:2.5pt;
+  }
+  .tag{
+    flex:none; font-size:6.4pt; font-weight:700; letter-spacing:.6pt; text-transform:uppercase;
+    padding:1.6pt 4pt; border-radius:2pt; margin-top:0.7pt; white-space:nowrap;
+  }
+  .tag.cut{ background:var(--cut-bg); color:var(--cut); }
+  .tag.keep{ background:var(--keep-bg); color:var(--keep); }
+  .tag.flag{ background:var(--flag-bg); color:var(--flag); }
+  .ptitle h3{
+    margin:0; font-size:10.2pt; line-height:1.2; letter-spacing:-0.3pt;
+    color:var(--ink); font-weight:650;
+  }
+  .pbody{ padding-left:0; }
+  .so{
+    display:block; margin-top:2.5pt; padding-left:8pt;
+    border-left:1.5pt solid var(--rule); color:var(--ink); font-weight:600;
+  }
+  q, .quote{
+    font-family:Georgia, "Times New Roman", serif; font-style:italic;
+    color:var(--body);
+  }
+
+  /* ---------- diagram frame ---------- */
+  figure{ margin:0 0 6pt; }
+  figure svg{ display:block; width:100%; height:auto; }
+  figcaption{
+    font-size:6.9pt; color:var(--mute); margin-top:2.5pt; line-height:1.35;
+  }
+
+  /* ---------- two column ---------- */
+  .cols{ display:flex; gap:9pt; }
+  .cols > *{ flex:1; min-width:0; }
+
+  /* ---------- ownership table ---------- */
+  table{ width:100%; border-collapse:collapse; font-size:7.9pt; }
+  td{ padding:2.8pt 5pt; border-bottom:0.7pt solid var(--rule-soft); vertical-align:top; }
+  tr:last-child td{ border-bottom:0; }
+  td.who{ width:38%; color:var(--ink); font-weight:600; }
+  tr.open td{ background:var(--keep-bg); border-bottom:0; }
+  tr.open td.who{ color:var(--keep); }
+  .dim{ color:var(--mute); }
+
+  /* ---------- v1 list ---------- */
+  ol.v1{ margin:0; padding:0; list-style:none; counter-reset:v; }
+  ol.v1 li{
+    counter-increment:v; position:relative; padding-left:15pt; margin-bottom:5pt;
+  }
+  ol.v1 li:before{
+    content:counter(v); position:absolute; left:0; top:0.3pt;
+    width:11pt; height:11pt; border-radius:50%;
+    background:var(--ink); color:#fff;
+    font-size:6.8pt; font-weight:700; text-align:center; line-height:11pt;
+  }
+  ol.v1 li.opt:before{ background:#fff; color:var(--mute); border:0.8pt solid var(--rule); line-height:9.4pt; }
+  ol.v1 b{ color:var(--ink); font-weight:650; }
+
+  /* ---------- cut list ---------- */
+  ul.cuts{ margin:0; padding:0; list-style:none; }
+  ul.cuts li{ position:relative; padding-left:10pt; margin-bottom:3.4pt; }
+  ul.cuts li:before{
+    content:""; position:absolute; left:0; top:4.2pt;
+    width:5.5pt; height:1.4pt; background:var(--cut);
+  }
+  ul.cuts b{ color:var(--ink); font-weight:650; }
+
+  /* ---------- questions ---------- */
+  .qbox{ border:1.1pt solid var(--ink); padding:8pt 9pt 7pt; margin-top:9pt; }
+  .qbox h2{ border:0; padding:0; margin:0 0 5pt; color:var(--ink); }
+  ol.q{ margin:0; padding:0; list-style:none; counter-reset:qq; }
+  ol.q li{ counter-increment:qq; position:relative; padding-left:14pt; margin-bottom:4pt; }
+  ol.q li:last-child{ margin-bottom:0; }
+  ol.q li:before{
+    content:"Q" counter(qq); position:absolute; left:0; top:0;
+    font-size:6.6pt; font-weight:700; color:var(--mute); letter-spacing:.3pt;
+  }
+  ol.q b{ color:var(--ink); font-weight:650; }
+
+  footer{
+    margin-top:7pt; border-top:0.7pt solid var(--rule); padding-top:4pt;
+    font-size:6.8pt; color:var(--mute); line-height:1.4;
+  }
+
+  /* ---------- page 2 gets more air ---------- */
+  .p2 h2{ margin:9pt 0 5.5pt; }
+  .p2 ol.v1 li{ margin-bottom:6pt; }
+  .p2 ul.cuts li{ margin-bottom:4.5pt; }
+  .p2 ol.q li{ margin-bottom:4pt; }
+  .p2 .qbox{ margin-top:9pt; padding:8.5pt 10pt 8pt; }
+
+  .next{
+    display:flex; gap:9pt; align-items:baseline;
+    margin-top:7pt; padding-top:5pt; border-top:0.7pt solid var(--rule);
+  }
+  .next .lbl{
+    flex:none; font-size:6.6pt; letter-spacing:1pt; text-transform:uppercase;
+    font-weight:700; color:var(--mute); padding-top:1pt; width:74pt;
+  }
+  .next p{ margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page">
+
+  <div class="masthead">
+    <div class="brand">Subs Manager <span>· research readout</span></div>
+    <div class="meta">Draft for feedback · 16 Aug 2026 · Aniket</div>
+  </div>
+
+  <h1>I set out to build one thing.<br>The evidence pointed at something much smaller.</h1>
+  <p class="dek">The short version of what I found, what changed, and what I'm actually building this weekend. I've kept only the decisions worth arguing about — please argue with them.</p>
+
+  <div class="answer">
+    <div class="kicker">The whole thing in one line</div>
+    <div class="line">Build the reminder, not the ledger — and the bar to clear isn't a rival app, it's a spreadsheet.</div>
+  </div>
+
+  <div class="strip">
+    <div><span class="n">8,955</span><span class="l">public reviews read</span></div>
+    <div><span class="n">55</span><span class="l">apps in the corpus</span></div>
+    <div><span class="n">0</span><span class="l">users interviewed <em>(yet)</em></span></div>
+    <div><span class="n">4</span><span class="l">starting premises falsified</span></div>
+  </div>
+
+  <h2>The idea I started with</h2>
+
+  <figure>
+    <svg viewBox="0 0 700 118" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#b03a2b"/>
+        </marker>
+        <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#0a6e56"/>
+        </marker>
+      </defs>
+
+      <!-- left circle -->
+      <circle cx="152" cy="56" r="46" fill="#f4f5f8" stroke="#c9cedb" stroke-width="1"/>
+      <text x="152" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#15171c">What I pay</text>
+      <text x="152" y="66" text-anchor="middle" font-size="8.5" fill="#71778a">₹ across 9 services</text>
+
+      <!-- right circle -->
+      <circle cx="466" cy="56" r="46" fill="#f4f5f8" stroke="#c9cedb" stroke-width="1"/>
+      <text x="466" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#15171c">What I watch</text>
+      <text x="466" y="66" text-anchor="middle" font-size="8.5" fill="#71778a">episodes, progress</text>
+
+      <!-- arrow A: the ledger — dead -->
+      <path d="M202,38 C262,15 356,15 414,38" fill="none" stroke="#b03a2b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+      <line x1="290" y1="11" x2="326" y2="33" stroke="#b03a2b" stroke-width="1.7"/>
+      <line x1="326" y1="11" x2="290" y2="33" stroke="#b03a2b" stroke-width="1.7"/>
+      <text x="308" y="7" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b03a2b">THE LEDGER — “so what should I cancel?”</text>
+      <text x="308" y="52" text-anchor="middle" font-size="9" fill="#b03a2b" font-weight="600">0 requests in 8,955 reviews · both directions</text>
+
+      <!-- arrow B: utilisation — already taken -->
+      <path d="M414,74 C352,94 268,94 202,74" fill="none" stroke="#0a6e56" stroke-width="1.4" marker-end="url(#arg)"/>
+      <text x="308" y="104" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0a6e56">“What can I watch on what I already pay for?”</text>
+      <text x="308" y="115" text-anchor="middle" font-size="8.5" fill="#0a6e56">~14 reviewers asked · already free in JustWatch</text>
+
+      <!-- right annotation -->
+      <line x1="552" y1="14" x2="552" y2="100" stroke="#e0e3ea" stroke-width="1"/>
+      <text x="568" y="34" font-size="9" font-weight="700" fill="#15171c">Two different merges.</text>
+      <text x="568" y="48" font-size="9" fill="#5c6270">The one I designed for,</text>
+      <text x="568" y="60" font-size="9" fill="#5c6270">nobody asks for. The one</text>
+      <text x="568" y="72" font-size="9" fill="#5c6270">they ask for, somebody</text>
+      <text x="568" y="84" font-size="9" fill="#5c6270">already gives away free.</text>
+    </svg>
+    <figcaption><strong>The original concept:</strong> one place that joins cost to consumption, so the app can tell you what to cancel. Reading 8,955 reviews, the number of people who wanted cost data inside a watch-tracker — or watch data inside a money-tracker — was zero, in both directions.</figcaption>
+  </figure>
+
+  <h2>The three pivots</h2>
+
+  <div class="pivot">
+    <div class="ptitle">
+      <span class="tag cut">Pivot 01</span>
+      <h3>The centre of my idea has no expressed demand — but that is <em>not</em> the same as no need.</h3>
+    </div>
+    <div class="pbody">
+      <p>App reviews only capture <strong>reactions to things that already exist</strong>. Zero requests can mean nobody wants it — or that nobody has ever seen it. This data cannot tell those apart.</p>
+      <span class="so">What it <em>does</em> honestly tell me: nobody has built this, so there's no search term, no category, no comparison to sit next to. Inventing a category alone is a real and expensive job — a fair reason for caution, not proof of a dead idea.</span>
+    </div>
+  </div>
+
+  <div class="pivot">
+    <div class="ptitle">
+      <span class="tag cut">Pivot 02</span>
+      <h3>The one version people <em>do</em> ask for is already shipped, free, by JustWatch.</h3>
+    </div>
+    <div class="pbody">
+      <p>A second merge hides in the data — not <q>what should I cancel</q> but <q>show me what's worth watching on the services I'm already paying for.</q> ~14 reviewers articulate it; three products charge for it. JustWatch's <strong>“My Services” filter</strong> already does exactly this, free, across JioHotstar, SonyLIV, ZEE5, aha, hoichoi and 70+ others.</p>
+      <span class="so">Cut, entirely. I can't beat it in a weekend and shouldn't try. This single check removed the largest and most speculative item from the build.</span>
+    </div>
+  </div>
+
+  <div class="pivot">
+    <div class="ptitle">
+      <span class="tag cut">Pivot 03</span>
+      <h3>My competitor was never another app. It's a spreadsheet.</h3>
+    </div>
+    <div class="pbody">
+      <p>Spreadsheets come up 96 times unprompted, and <strong>40 reviewers dismiss the entire category</strong> because of one. <q>If I wanted to write a list of my subscriptions I'd open a spreadsheet. Useless.</q> · <q>Build a Notion database with multiple views.</q></p>
+      <span class="so">If my thing isn't visibly better than a spreadsheet inside the first 60 seconds, nothing else on page two matters.</span>
+    </div>
+  </div>
+
+  <div class="pivot">
+    <div class="ptitle">
+      <span class="tag flag">Diversion avoided</span>
+      <h3>The “India-first” evidence I was about to build on turned out to be fake.</h3>
+    </div>
+    <div class="pbody">
+      <p>1,334 of the 1,418 reviews tagged “India” were labelled by a scraper flag that doesn't actually filter by where the reviewer is. Inside that slice: <strong>“₹” appears zero times</strong>, while <q>return my money to PayPal</q> and <q>Canadian $</q> appear plenty. Real India-attributable evidence: ~324 reviews, not 1,658.</p>
+      <span class="so">Every India-specific feature I'd sketched (UPI hooks, RBI e-mandate tie-ins) is unsupported and drops out. India-first stays as <em>my</em> product choice — it is no longer a research finding.</span>
+    </div>
+  </div>
+
+  <h2>Which leaves exactly one thing unoccupied</h2>
+
+  <table>
+    <tr><td class="who">Finding what to watch across Indian services</td><td class="dim">JustWatch — free, comprehensive</td></tr>
+    <tr><td class="who">Episode-level watch progress</td><td class="dim">JustWatch, Trakt, Simkl</td></tr>
+    <tr><td class="who">“What's on the services I already pay for”</td><td class="dim">JustWatch (“My Services” filter)</td></tr>
+    <tr><td class="who">Auto-detecting subscriptions from bank data</td><td class="dim">Rocket Money — US only, unavailable in India</td></tr>
+    <tr><td class="who">A manual subscription ledger, India-first</td><td class="dim">Essara — already shipped, ₹100/mo · ₹2,000 lifetime</td></tr>
+    <tr class="open"><td class="who">Renewal + free-trial reminders that reliably fire</td><td><strong>Nobody does this well</strong> — 73 reviews report broken notifications, one app's since 2020.</td></tr>
+  </table>
+
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page p2">
+
+  <div class="masthead">
+    <div class="brand">Subs Manager <span>· research readout</span></div>
+    <div class="meta">Page 2 of 2 · what I'm building</div>
+  </div>
+
+  <p class="dek" style="font-size:9.8pt; color:var(--body); margin-bottom:7pt;"><strong>Why that narrow opening is the right one:</strong> renewal reminders are the largest job in the whole corpus — bigger than “I forgot this existed” in every storefront except the US — and free-trial expiry is its own failure moment (<q>it's cost me over $300 this year</q>). Critically, <strong>it is the one job manual entry actually serves</strong>: at signup you already know the date. You can never manually enter a subscription you've forgotten.</p>
+
+  <h2 style="border-top:0; padding-top:0; margin-top:0;">V1 — three things, one weekend</h2>
+
+  <div class="cols">
+    <div>
+      <ol class="v1">
+        <li><b>Reminders that actually fire.</b> Renewal + trial expiry. Sent by <b>email</b>, not browser push — Android battery optimisation on Xiaomi/OnePlus silently kills push, and unreliable notification is the category's defining failure.</li>
+        <li><b>One-tap add from a preloaded library.</b> Tap “Netflix”, get name <em>and</em> a ₹ default filled in — 4 fields collapse to one tap. This is the only feature that beats a spreadsheet.</li>
+        <li><b>Export, from day one.</b> Export comes up 119 times; people who lost years of logs said they <em>would have paid</em>. Category trust is already poisoned — visible export is how a newcomer borrows trust it hasn't earned. Costs an afternoon.</li>
+        <li class="opt"><b>Maybe: “3 episodes left”.</b> Reviewers ask for episodes remaining — never hours remaining (zero demand, and runtime data is missing for ~37% of Indian titles). Only worth it sitting <em>next to</em> cost, the one thing JustWatch lacks.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-bottom:0;">
+        <svg viewBox="0 0 330 218" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+          <rect x="0.6" y="0.6" width="328.8" height="216.8" fill="#fbfbfd" stroke="#e0e3ea" stroke-width="1.2"/>
+          <text x="14" y="19" font-size="8" font-weight="700" fill="#71778a" letter-spacing="0.8">THE 60-SECOND TEST</text>
+          <line x1="14" y1="26" x2="316" y2="26" stroke="#e0e3ea" stroke-width="1"/>
+
+          <!-- step 1 -->
+          <circle cx="26" cy="47" r="8.5" fill="#15171c"/>
+          <text x="26" y="50.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">1</text>
+          <text x="43" y="45" font-size="10" font-weight="700" fill="#15171c">Land. No account, no login.</text>
+          <text x="43" y="58" font-size="9" fill="#71778a">Every wall here is a documented drop-off.</text>
+          <line x1="26" y1="58" x2="26" y2="76" stroke="#aeb5c6" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+
+          <!-- step 2 -->
+          <circle cx="26" cy="88" r="8.5" fill="#15171c"/>
+          <text x="26" y="91.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">2</text>
+          <text x="43" y="86" font-size="10" font-weight="700" fill="#15171c">Tap a chip.</text>
+          <g font-size="8" font-weight="600">
+            <rect x="43" y="93" width="46" height="15" rx="7.5" fill="#eef0f4" stroke="#c9cedb" stroke-width="0.8"/>
+            <text x="66" y="103.5" text-anchor="middle" fill="#2d323b">Netflix</text>
+            <rect x="93" y="93" width="62" height="15" rx="7.5" fill="#eef0f4" stroke="#c9cedb" stroke-width="0.8"/>
+            <text x="124" y="103.5" text-anchor="middle" fill="#2d323b">JioHotstar</text>
+            <rect x="159" y="93" width="46" height="15" rx="7.5" fill="#eef0f4" stroke="#c9cedb" stroke-width="0.8"/>
+            <text x="182" y="103.5" text-anchor="middle" fill="#2d323b">Spotify</text>
+            <rect x="209" y="93" width="34" height="15" rx="7.5" fill="#eef0f4" stroke="#c9cedb" stroke-width="0.8"/>
+            <text x="226" y="103.5" text-anchor="middle" fill="#2d323b">Prime</text>
+          </g>
+          <text x="43" y="120" font-size="9" fill="#71778a">Name + ₹ price prefilled. One tap, not four fields.</text>
+          <line x1="26" y1="99" x2="26" y2="136" stroke="#aeb5c6" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+
+          <!-- step 3 -->
+          <circle cx="26" cy="148" r="8.5" fill="#0a6e56"/>
+          <text x="26" y="151.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">3</text>
+          <text x="43" y="140" font-size="10" font-weight="700" fill="#15171c">A real number on screen.</text>
+          <rect x="43" y="146" width="118" height="26" rx="3" fill="#eaf5f1" stroke="#0a6e56" stroke-width="0.9"/>
+          <text x="52" y="157" font-size="7.5" fill="#0a6e56" font-weight="700" letter-spacing="0.5">YOU PAY / MONTH</text>
+          <text x="52" y="168" font-size="11" font-weight="700" fill="#0a6e56">₹ 2,847</text>
+          <text x="170" y="163" font-size="9" fill="#71778a">…in under 60 seconds,</text>
+          <text x="170" y="174" font-size="9" fill="#71778a">or the spreadsheet wins.</text>
+          <line x1="26" y1="159" x2="26" y2="186" stroke="#aeb5c6" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+
+          <!-- step 4 -->
+          <circle cx="26" cy="198" r="8.5" fill="#15171c"/>
+          <text x="26" y="201.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">4</text>
+          <text x="43" y="196" font-size="10" font-weight="700" fill="#15171c">Then the actual product:</text>
+          <text x="43" y="208" font-size="9" fill="#71778a">an email, 3 days before you're charged.</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+
+  <h2>Not building — and why</h2>
+
+  <div class="cols">
+    <ul class="cuts">
+      <li><b>The cancel-advice ledger.</b> Zero requests — and Trakt users publicly debating whether Netflix is worth it <em>never once open their own viewing history</em>, sitting one click away. Nobody reasons from measured usage; they reason from “I hardly used it.”</li>
+      <li><b>Auto-detecting subscriptions.</b> Bank linking is structurally unavailable to me in India; Gmail parsing needs an annual security audit before it can go public. Not a weekend.</li>
+      <li><b>“4h 20m left to finish.”</b> Zero genuine demand across 8,955 reviews, and per-episode runtime is missing for ~37% of Indian titles.</li>
+    </ul>
+    <ul class="cuts">
+      <li><b>Cancelling on your behalf.</b> The cancel button always lives at the source. I'll show the exact tap path instead — <q>PhonePe: Menu → AutoPay → Select → Revoke.</q></li>
+      <li><b>Charging a subscription for it.</b> Price irony is a category-wide reflex; one-time pricing is spontaneously praised 69 times.</li>
+      <li><b>A free tier capped under 5 subscriptions.</b> Every India competitor caps at 2–5 — below the point where you actually <em>have</em> the problem. Nobody in scope ever sees the free product work.</li>
+    </ul>
+  </div>
+
+  <div class="qbox">
+    <h2>Where I'm least sure — this is what I want from you</h2>
+    <ol class="q">
+      <li><b>Is “a reminder app” too small to be worth building?</b> It's the only thing the evidence supports, but it's unglamorous — and arguably your bank and the RBI's mandatory 24h pre-debit alert already nag you.</li>
+      <li><b>Would you genuinely type your subscriptions in — and still be doing it in three weeks?</b> Everything dies here, and no amount of desk research can answer it. Be brutal.</li>
+      <li><b>Do you share or pool accounts with family/friends?</b> One India app in the corpus is <em>purely</em> about splitting subscriptions. I may have designed this for a single payer who doesn't exist here.</li>
+      <li><b>When you last cancelled something — why?</b> Was it ever “I wasn't watching it”, or always price, a show ending, or a bad month?</li>
+      <li><b>What's the last thing you got charged for that you'd completely forgotten about?</b> If the honest answer is “nothing”, tell me — that's the most useful reply I can get.</li>
+    </ol>
+  </div>
+
+  <div class="next">
+    <div class="lbl">After the<br>weekend</div>
+    <p>The proof-of-concept is the <em>research instrument</em>, not the research output — something concrete beats describing an idea. Next: <strong>5–6 interviews about what people actually did last time</strong> (never “would you use this”), recruiting people who have <strong>never installed a tracker</strong> — the corpus excludes them entirely, and they may be the real user.</p>
+  </div>
+
+  <footer>
+    <strong>How much to trust this.</strong> No users were interviewed — 8,955 self-selected public app reviews plus a competitor teardown, red-teamed and independently re-checked three times. All counts are raw, and the corpus excludes everyone who never installed a tracker — plausibly the actual target user.
+  </footer>
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+.DS_Store
+*.log
+
+# Netlify CLI, if it ever gets used locally
+.netlify/
+
+# Editor scratch
+.vscode/
+.idea/
+
+# Vendored agent tooling — third-party skills, restorable from skills-lock.json.
+# Not this project's code, and noise in a repo people are reading for the app.
+.agents/
+.claude/

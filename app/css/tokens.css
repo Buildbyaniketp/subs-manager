@@ -1,0 +1,80 @@
+/* ===========================================================================
+   Subs Manager — design tokens
+
+   Direction: signage brutalist. Printed street signage and bus-ticket
+   typography — hard rules, flat saturated blocks, no gradients, no blur.
+
+   The structural motif is the SHIROREKHA, the head-stroke that runs above
+   Devanagari text. Every section here hangs from a thick horizontal rule
+   rather than sitting on a card. It is the one thing that makes this app
+   look like it was made for this market and not assembled from a template.
+   =========================================================================== */
+
+:root {
+  /* ── Ground ─────────────────────────────────────────────────────────────
+     --ink and --paper swap in dark mode. --hard and --soft never do: they
+     are the fixed black and cream used on top of accent blocks, which keep
+     their colour in both themes. */
+  --paper: #f4efe2;
+  --paper-deep: #e8e0cd;
+  --ink: #0b0b0b;
+  --hard: #0b0b0b;
+  --soft: #f4efe2;
+  --mute: #6b6459;
+
+  /* ── Accents ────────────────────────────────────────────────────────────
+     One dominant (marigold) with sharp secondaries. All four carry text at
+     4.5:1 or better against the pairing noted beside them. */
+  --marigold: #ffb000;   /* + --hard  ~11:1  — the annual total */
+  --vermilion: #d93a15;  /* + --soft  ~4.9:1 — renewing within 7 days, trials */
+  --indigo: #1e2a78;     /* + --soft  ~12:1  — calendar, the primary action */
+  --green: #0a6e56;      /* + --soft  ~6.5:1 — safe, far away. From the research readout. */
+
+  /* ── Structure ──────────────────────────────────────────────────────────
+     Three rule weights, used consistently: hairline separates rows,
+     border bounds a block, head is the shirorekha above a section. */
+  --line: 1px;
+  --border: 2px;
+  --head: 8px;
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-press: 2px 2px 0 var(--ink);
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     Archivo carries a width axis (62–125), which is what makes the signage
+     look work: the same family goes condensed for labels and expanded for
+     the headline number. Martian Mono handles countdowns and dates. */
+  --face-display: 'Archivo', 'Helvetica Neue', Helvetica, sans-serif;
+  --face-mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --step--1: 0.75rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.0625rem;
+  --step-2: 1.375rem;
+  --step-3: 1.875rem;
+
+  /* ── Space ──────────────────────────────────────────────────────────────
+     A 4px scale. 375px is the design width, so the gutter stays tight. */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --gutter: 1.125rem;
+
+  --tap: 44px;   /* minimum touch target */
+  --shell: 27rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14120f;
+    --paper-deep: #0b0a08;
+    --ink: #f4efe2;
+    --mute: #9a9285;
+    /* --hard and --soft deliberately unchanged: black text still sits on
+       marigold, cream text still sits on indigo. Inverting them would break
+       the contrast the accents were chosen for. */
+  }
+}

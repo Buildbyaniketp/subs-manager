@@ -1,0 +1,29 @@
+# Netlify — static files, no build step.
+#
+# `publish` is "app", not ".", deliberately. Publishing the repository root would
+# also serve SPEC.md and everything in research/ — including
+# research/05-interview-protocol.md, which is the script for the interviews this
+# prototype is a stimulus for. A participant who found it would be contaminated
+# before the session started. Only app/ is meant to be public.
+
+[build]
+  publish = "app"
+  # No command: there is nothing to build. No dependencies to install, so no
+  # install to fail and no lockfile to drift.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

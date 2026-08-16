@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subs Manager — know what renews before it renews</title>
+<meta name="description" content="Track the subscriptions you already know about, see where the money goes, and get a calendar reminder before each one renews or a free trial converts. No account, no server, INR.">
+<meta name="colour-scheme" content="light dark">
+<meta name="theme-color" content="#ffb000">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffb000'/><rect x='3' y='4' width='26' height='4' fill='%230b0b0b'/><text x='16' y='26' font-family='Helvetica,Arial,sans-serif' font-size='18' font-weight='bold' text-anchor='middle' fill='%230b0b0b'>₹</text></svg>">
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="masthead bleed" style="--i:0">
+    <h1 class="masthead__word">Subs<br>Manager</h1>
+    <div class="masthead__side">
+      <p class="masthead__meta label">Local only<br>No account · INR</p>
+      <div id="nav-actions"></div>
+    </div>
+  </header>
+
+  <main class="bleed">
+    <div id="storage-banner"></div>
+
+    <!-- Empty state intro, or the spend strip once anything exists -->
+    <section id="hero" aria-label="What you spend"></section>
+
+    <!-- Where the money goes, by category -->
+    <section id="breakdown" class="section" aria-label="Spending by category" hidden></section>
+
+    <!-- Your recommendations -->
+    <section id="recos" class="section" aria-label="Your recommendations" hidden></section>
+
+    <!-- Subscriptions, soonest renewal first -->
+    <section id="renewals" class="section" aria-label="Subscriptions" hidden></section>
+
+    <!-- The service library — one tap to add -->
+    <section id="library" class="section" aria-label="Add a subscription"></section>
+
+    <!-- Calendar, export, import -->
+    <section id="data" class="section" aria-label="Reminders and data" hidden></section>
+
+    <footer class="colophon">
+      <p>
+        A proof of concept. It reminds you about subscriptions you already know about —
+        it cannot find ones you have forgotten, because you type them in.
+      </p>
+      <p>
+        Reminders are calendar events, not push notifications, so nothing in this app has to
+        stay running for them to arrive.
+      </p>
+      <p>
+        Prices in the library were checked on 17 August 2026 and are starting points, not
+        gospel. Yours are whatever you actually pay.
+      </p>
+    </footer>
+  </main>
+
+</div>
+
+<dialog id="editor" class="sheet" aria-label="Edit subscription"></dialog>
+<dialog id="reco" class="sheet" aria-label="Recommendation"></dialog>
+<dialog id="profile" class="sheet" aria-label="Your profile"></dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<input type="file" id="import-file" accept="application/json,.json" class="visually-hidden" tabindex="-1" aria-hidden="true">
+<input type="file" id="avatar-file" accept="image/*" class="visually-hidden" tabindex="-1" aria-hidden="true">
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

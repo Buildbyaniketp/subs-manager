@@ -1,0 +1,912 @@
+/* ===========================================================================
+   Subs Manager — signage brutalist
+   375px is the design width. Everything scales up from there, not down.
+   =========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--face-display);
+  font-size: var(--step-0);
+  font-variation-settings: 'wdth' 100, 'wght' 450;
+  line-height: 1.45;
+  /* Diagonal hairlines — the texture of cheap printed signage. Not a gradient,
+     not a blur: a ruled ground the page sits on top of. */
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--ink) 7%, transparent) 7px 8px
+  );
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { list-style: none; padding: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────────── */
+
+.shell {
+  max-width: var(--shell);
+  margin-inline: auto;
+  min-height: 100vh;
+  background: var(--paper);
+  border-inline: 3px solid var(--ink);
+  padding-bottom: var(--sp-7);
+}
+
+.bleed { padding-inline: var(--gutter); }
+
+/* ── Type utilities ────────────────────────────────────────────────────── */
+
+/* Condensed, uppercase, heavily tracked — the label voice of printed signage. */
+.label {
+  font-variation-settings: 'wdth' 70, 'wght' 800;
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+}
+
+.mono {
+  font-family: var(--face-mono);
+  font-variation-settings: 'wdth' 87.5, 'wght' 500;
+  font-size: 0.6875rem;
+  letter-spacing: -0.02em;
+}
+
+.figure { font-variant-numeric: tabular-nums; }
+
+/* ── Masthead ──────────────────────────────────────────────────────────── */
+
+.masthead {
+  border-bottom: var(--head) solid var(--ink);
+  padding-block: var(--sp-4) var(--sp-3);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.masthead__word {
+  font-variation-settings: 'wdth' 68, 'wght' 900;
+  font-size: 1.75rem;
+  line-height: 0.86;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.masthead__side {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.masthead__meta {
+  text-align: right;
+  color: var(--mute);
+}
+
+/* ── Avatar ────────────────────────────────────────────────────────────── */
+
+.avatar {
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  background: var(--marigold);
+  color: var(--hard);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2);
+}
+
+.avatar:active { transform: translate(2px, 2px); box-shadow: var(--shadow-press); }
+
+.avatar--lg { width: 76px; height: 76px; box-shadow: var(--shadow); cursor: default; }
+
+.avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.avatar__initials {
+  font-variation-settings: 'wdth' 75, 'wght' 900;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+}
+
+.avatar--lg .avatar__initials { font-size: 1.75rem; }
+
+/* ── Section heads — the shirorekha ────────────────────────────────────── */
+
+.section { margin-top: var(--sp-6); }
+
+.section__head {
+  border-top: var(--head) solid var(--ink);
+  padding-top: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.section__count {
+  font-family: var(--face-mono);
+  font-variation-settings: 'wdth' 87.5, 'wght' 700;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+/* ── The spend strip ───────────────────────────────────────────────────────
+   SPEC.md §F2 wants a real annual number the instant a subscription exists, and
+   it still animates. But it is a band now, not a full-height block: the space
+   below carries the category breakdown and the recommendations, which are
+   things a person can act on. */
+
+.spend {
+  background: var(--marigold);
+  color: var(--hard);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow);
+  padding: var(--sp-3) var(--sp-4);
+  margin-top: var(--sp-5);
+}
+
+.spend__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.1em;
+}
+
+.spend__figure {
+  font-variation-settings: 'wdth' 110, 'wght' 900;
+  font-size: clamp(2.25rem, 12vw, 3rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.spend__rupee {
+  font-size: clamp(1rem, 5vw, 1.25rem);
+  line-height: 1.1;
+  font-variation-settings: 'wdth' 100, 'wght' 800;
+}
+
+.spend__unit {
+  align-self: flex-end;
+  margin-left: auto;
+  text-align: right;
+  line-height: 1.05;
+  opacity: 0.75;
+}
+
+.spend__meta {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: var(--border) solid var(--hard);
+}
+
+.spend__note { margin-top: var(--sp-1); opacity: 0.7; }
+
+/* The soonest renewal, hanging directly off the spend strip. */
+.alarm {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  background: var(--vermilion);
+  color: var(--soft);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow);
+  font-variation-settings: 'wdth' 88, 'wght' 500;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.alarm:active { transform: translate(2px, 2px); box-shadow: var(--shadow-press); }
+.alarm strong { font-variation-settings: 'wdth' 88, 'wght' 800; }
+
+.alarm__count {
+  flex: none;
+  border: var(--line) solid currentColor;
+  padding: 2px var(--sp-2);
+  font-variation-settings: 'wdth' 87.5, 'wght' 700;
+}
+
+/* ── Where it goes ─────────────────────────────────────────────────────── */
+
+/* One stacked bar, hard black joins. Proportion at a glance before any reading. */
+.ribbon {
+  display: flex;
+  height: 18px;
+  border: var(--border) solid var(--ink);
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+}
+
+.ribbon > span { min-width: 3px; }
+.ribbon > span + span { border-left: var(--border) solid var(--ink); }
+
+.cats { border-top: var(--border) solid var(--ink); }
+
+.cat {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 14px 1fr auto auto auto;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-1);
+  border: 0;
+  border-bottom: var(--line) solid color-mix(in srgb, var(--ink) 30%, transparent);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cat:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cat--on { background: var(--ink); color: var(--paper); }
+
+.cat__swatch { width: 14px; height: 14px; border: var(--line) solid var(--ink); }
+.cat--on .cat__swatch { border-color: var(--paper); }
+
+.cat__name {
+  font-variation-settings: 'wdth' 80, 'wght' 700;
+  font-size: var(--step-0);
+  overflow-wrap: anywhere;
+}
+
+.cat__count, .cat__share {
+  font-family: var(--face-mono);
+  font-variation-settings: 'wdth' 87.5, 'wght' 500;
+  font-size: 0.625rem;
+  opacity: 0.7;
+}
+
+.cat__count::before { content: '×'; }
+
+.cat__sum {
+  font-variation-settings: 'wdth' 92, 'wght' 800;
+  font-size: var(--step-0);
+  white-space: nowrap;
+}
+
+/* ── Recommendations carousel ──────────────────────────────────────────── */
+
+.carousel {
+  display: flex;
+  gap: var(--sp-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Bleed to the shell edges so the next card visibly peeks — the affordance
+     that says "swipe" without a row of dots. */
+  margin-inline: calc(var(--gutter) * -1);
+  padding: var(--sp-1) var(--gutter) var(--sp-4);
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+
+.reco {
+  flex: 0 0 min(78%, 17rem);
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.reco__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  width: 100%;
+  padding: var(--sp-3);
+  text-align: left;
+  background: var(--paper);
+  color: inherit;
+  border: var(--border) solid var(--ink);
+  border-top: 10px solid var(--accent);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2);
+}
+
+.reco__body:active { transform: translate(2px, 2px); box-shadow: var(--shadow-press); }
+
+.reco__kind { color: var(--accent); }
+
+.reco__marks { display: flex; gap: var(--sp-1); margin-block: var(--sp-1); }
+
+.reco__title {
+  font-variation-settings: 'wdth' 82, 'wght' 800;
+  font-size: var(--step-1);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.reco__punch {
+  margin-top: var(--sp-2);
+  font-variation-settings: 'wdth' 105, 'wght' 900;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.reco__punch-label { color: var(--mute); }
+
+.reco__summary {
+  margin-top: var(--sp-2);
+  font-variation-settings: 'wdth' 92, 'wght' 450;
+  font-size: var(--step--1);
+  line-height: 1.35;
+  color: var(--mute);
+}
+
+.reco__more {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  color: var(--ink);
+}
+
+/* Detail, inside the recommendation sheet */
+
+.punchbox {
+  background: var(--accent);
+  color: var(--soft);
+  border: var(--border) solid var(--ink);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.punchbox__figure {
+  display: block;
+  font-variation-settings: 'wdth' 108, 'wght' 900;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.punchbox__label { display: block; margin-top: var(--sp-2); opacity: 0.85; }
+
+.detail { margin-bottom: var(--sp-4); }
+
+.detail li {
+  padding: var(--sp-3) 0;
+  border-bottom: var(--line) solid color-mix(in srgb, var(--ink) 25%, transparent);
+  font-variation-settings: 'wdth' 92, 'wght' 450;
+  line-height: 1.45;
+}
+
+.detail li:first-child { padding-top: 0; }
+
+/* ── Subscription rows ─────────────────────────────────────────────────── */
+
+.rows { border-top: var(--border) solid var(--ink); }
+
+.row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-2);
+  border: 0;
+  border-bottom: var(--border) solid var(--ink);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* SPEC.md §7: rows within 7 days are visually distinct. A thick inset edge
+   rather than a filled row — five urgent rows should read as a list, not a
+   wall of red. */
+.row--soon { box-shadow: inset 6px 0 0 var(--vermilion); }
+.row--dim { opacity: 0.5; }
+
+.row__name {
+  font-variation-settings: 'wdth' 88, 'wght' 700;
+  font-size: var(--step-1);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.row__meta {
+  margin-top: 2px;
+  color: var(--mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.row__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-1);
+}
+
+.row__amount {
+  font-variation-settings: 'wdth' 95, 'wght' 800;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row__amount--unset { color: var(--vermilion); font-size: var(--step--1); letter-spacing: 0.08em; }
+
+/* Countdown badge — the mono voice, boxed like a printed ticket stub. */
+.count {
+  font-family: var(--face-mono);
+  font-variation-settings: 'wdth' 87.5, 'wght' 700;
+  font-size: 0.625rem;
+  border: var(--line) solid currentColor;
+  padding: 2px var(--sp-2);
+  white-space: nowrap;
+}
+
+.count--soon { background: var(--vermilion); color: var(--soft); border-color: var(--vermilion); }
+.count--far { color: var(--green); }
+
+.badge {
+  font-variation-settings: 'wdth' 70, 'wght' 800;
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 2px var(--sp-2);
+  background: var(--vermilion);
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.badge--paused { background: var(--ink); color: var(--paper); }
+.badge--cancelled { background: transparent; color: var(--mute); border: var(--line) solid var(--mute); }
+
+/* ── Brand marks ───────────────────────────────────────────────────────────
+   A single-path SVG drawn as a mask, so it takes the block's own colour.
+   One asset per brand, correct in both themes. Services without a mark show a
+   monogram in the same block — one visual language either way. */
+
+.glyph {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: var(--border) solid var(--ink);
+  font-variation-settings: 'wdth' 75, 'wght' 900;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* The mask itself is set inline — see glyph() in ui.js for why. */
+.glyph__mark {
+  display: block;
+  width: 64%;
+  height: 64%;
+  background: currentColor;
+}
+
+.glyph--sm { width: 26px; height: 26px; font-size: 0.625rem; }
+
+.glyph--chip {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-bottom: var(--border) solid var(--ink);
+  font-size: 0.875rem;
+}
+
+.glyph--chip .glyph__mark { width: 62%; height: 56%; }
+
+/* ── Service library ───────────────────────────────────────────────────── */
+
+.search {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow);
+  font-variation-settings: 'wdth' 88, 'wght' 600;
+  margin-bottom: var(--sp-3);
+}
+
+.search::placeholder { color: var(--mute); font-variation-settings: 'wdth' 88, 'wght' 450; }
+
+/* Category tabs — progressive disclosure, so the grid is never a wall of 24. */
+.tabs {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: var(--sp-1) var(--gutter) var(--sp-3);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 38px;
+  padding: var(--sp-1) var(--sp-3);
+  white-space: nowrap;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  font-variation-settings: 'wdth' 72, 'wght' 800;
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+}
+
+.tab--on { background: var(--ink); color: var(--paper); }
+
+.tab__dot { width: 10px; height: 10px; flex: none; border: var(--line) solid currentColor; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: var(--sp-2);
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: var(--border) solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2);
+}
+
+.chip:active { transform: translate(2px, 2px); box-shadow: var(--shadow-press); }
+
+.chip__text { padding: var(--sp-2); }
+
+.chip__name {
+  display: block;
+  font-variation-settings: 'wdth' 72, 'wght' 700;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  min-height: 2.3em;
+  overflow-wrap: anywhere;
+}
+
+.chip__price { display: block; margin-top: 2px; font-size: 0.5625rem; color: var(--mute); }
+
+.chip--custom .glyph--chip { background: var(--marigold); color: var(--hard); }
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  box-shadow: var(--shadow);
+  font-variation-settings: 'wdth' 75, 'wght' 800;
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2);
+}
+
+.btn:active { transform: translate(2px, 2px); box-shadow: var(--shadow-press); }
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; box-shadow: none; transform: none; }
+
+.btn--primary { background: var(--indigo); color: var(--soft); }
+.btn--danger { background: var(--vermilion); color: var(--soft); }
+.btn--ghost { box-shadow: none; border-color: var(--mute); color: var(--mute); }
+.btn--block { width: 100%; }
+.btn--small { min-height: 34px; padding: var(--sp-1) var(--sp-3); font-size: 0.6875rem; box-shadow: none; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.btn-row > .btn { flex: 1 1 auto; }
+
+/* ── Caveats and notes ─────────────────────────────────────────────────── */
+
+/* SPEC.md §F1 requires the .ics snapshot limitation be stated, not discovered. */
+.caveat {
+  margin-top: var(--sp-2);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--mute);
+  font-variation-settings: 'wdth' 88, 'wght' 450;
+  border-left: var(--border) solid var(--mute);
+  padding-left: var(--sp-2);
+}
+
+.banner {
+  background: var(--vermilion);
+  color: var(--soft);
+  border: var(--border) solid var(--ink);
+  padding: var(--sp-3);
+  margin-top: var(--sp-4);
+  font-size: var(--step--1);
+  font-variation-settings: 'wdth' 88, 'wght' 600;
+}
+
+/* ── Empty state ───────────────────────────────────────────────────────── */
+
+.intro { padding-block: var(--sp-5) var(--sp-2); }
+
+.intro__head {
+  font-variation-settings: 'wdth' 78, 'wght' 900;
+  font-size: clamp(1.875rem, 9vw, 2.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.intro__head em {
+  font-style: normal;
+  background: var(--marigold);
+  color: var(--hard);
+  padding-inline: 0.12em;
+  box-decoration-break: clone;
+}
+
+.intro__line {
+  margin-top: var(--sp-3);
+  font-variation-settings: 'wdth' 92, 'wght' 500;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  max-width: 26ch;
+}
+
+/* ── Sheets ────────────────────────────────────────────────────────────── */
+
+.sheet {
+  width: min(100%, var(--shell));
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sheet::backdrop { background: rgb(0 0 0 / 0.55); }
+
+.sheet__inner {
+  padding: var(--sp-4) var(--gutter) var(--sp-5);
+  max-height: min(84vh, 42rem);
+  overflow-y: auto;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: var(--head) solid var(--ink);
+  margin-bottom: var(--sp-4);
+}
+
+.sheet__title {
+  flex: 1;
+  font-variation-settings: 'wdth' 80, 'wght' 900;
+  font-size: var(--step-2);
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.field { margin-bottom: var(--sp-4); }
+
+.field > .label { display: block; margin-bottom: var(--sp-2); }
+
+.field__control {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  font-variation-settings: 'wdth' 92, 'wght' 600;
+  font-variant-numeric: tabular-nums;
+}
+
+select.field__control { appearance: none; background-image: none; border-radius: 0; }
+
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.switch input { width: 24px; height: 24px; accent-color: var(--vermilion); flex: none; }
+
+.cancel-path {
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.cancel-path__label {
+  font-variation-settings: 'wdth' 70, 'wght' 800;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: var(--sp-2);
+  opacity: 0.7;
+}
+
+.cancel-path__steps {
+  font-family: var(--face-mono);
+  font-variation-settings: 'wdth' 87.5, 'wght' 500;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ── Profile ───────────────────────────────────────────────────────────── */
+
+.profile__id {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.profile__id-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.likes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+.like {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  font-variation-settings: 'wdth' 74, 'wght' 800;
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+}
+
+.like--on { background: var(--ink); color: var(--paper); box-shadow: var(--shadow-press); }
+
+.like__dot { width: 10px; height: 10px; flex: none; border: var(--line) solid currentColor; }
+
+/* ── Toast ─────────────────────────────────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-4);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(calc(100% - 2rem), 24rem);
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--border) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--vermilion);
+  padding: var(--sp-3) var(--sp-4);
+  font-variation-settings: 'wdth' 85, 'wght' 600;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.toast[hidden] { display: none; }
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+
+.colophon {
+  margin-top: var(--sp-7);
+  border-top: var(--head) solid var(--ink);
+  padding-top: var(--sp-3);
+  color: var(--mute);
+  font-size: var(--step--1);
+  font-variation-settings: 'wdth' 88, 'wght' 450;
+  line-height: 1.5;
+}
+
+.colophon p + p { margin-top: var(--sp-2); }
+
+/* ── Motion ────────────────────────────────────────────────────────────────
+   One well-orchestrated load, and one moment of real delight when the first
+   subscription lands. Nothing else moves. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hang {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes slam {
+    0%   { opacity: 0; transform: translate(-10px, -10px); }
+    70%  { opacity: 1; transform: translate(2px, 2px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  @keyframes draw {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  .stagger {
+    animation: hang 320ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  .section__head, .masthead {
+    /* The shirorekha draws itself in, left to right, like a printed rule. */
+    animation: draw 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+    transform-origin: left center;
+  }
+
+  .spend--fresh { animation: slam 420ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+
+  .chip, .reco {
+    animation: hang 260ms ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 12ms);
+  }
+
+  .toast { animation: hang 200ms ease-out; }
+
+  dialog[open] { animation: hang 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+}
+
+/* ── Desktop ───────────────────────────────────────────────────────────── */
+
+@media (min-width: 30rem) {
+  .shell { box-shadow: 10px 10px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+}
