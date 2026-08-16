@@ -3,6 +3,7 @@
 
 # Netlify CLI, if it ever gets used locally
 .netlify/
+node_modules/
 
 # Editor scratch
 .vscode/
